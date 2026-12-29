@@ -1,0 +1,8 @@
+{
+  "job_name": "apply_order_discount",
+  "description": "Calls an external PL/SQL package function whose business logic is not visible in this procedure. The external_call rule must report it.",
+  "expected_registry_categories": [
+    "external_call"
+  ],
+  "should_require_decision": true
+}

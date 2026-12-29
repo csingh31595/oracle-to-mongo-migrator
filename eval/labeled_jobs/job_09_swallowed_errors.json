@@ -1,0 +1,7 @@
+{
+  "job_name": "purge_expired_sessions",
+  "description": "Commits inside a loop and silently discards every error. No registry rule covers either, so this checks whether the model raises a finding of its own.",
+  "expected_registry_categories": [],
+  "should_require_decision": false,
+  "expected_model_categories_bonus": ["other"]
+}

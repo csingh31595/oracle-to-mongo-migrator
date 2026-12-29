@@ -1,0 +1,23 @@
+[project]
+name = "oracle-to-mongo-migrator"
+version = "1.0.0"
+description = "Assists Oracle PL/SQL batch-job -> Java/Spring/MongoDB migration: translates what's safe to translate, and explicitly flags what it won't guess at."
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.39.0",
+    "pydantic>=2.8.0",
+    "click>=8.1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+oracle-to-mongo = "migrator.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

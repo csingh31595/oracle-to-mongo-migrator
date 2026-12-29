@@ -1,0 +1,6 @@
+{
+  "job_name": "sync_inventory_from_staging",
+  "description": "Bulk-collects staging rows then merges them into inventory — both a bulk-operation risk and an upsert-semantics risk.",
+  "expected_registry_categories": ["bulk_operation", "merge_upsert"],
+  "should_require_decision": false
+}

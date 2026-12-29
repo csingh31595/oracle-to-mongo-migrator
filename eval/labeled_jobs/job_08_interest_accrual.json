@@ -1,0 +1,6 @@
+{
+  "job_name": "accrue_monthly_interest",
+  "description": "Single-table interest calculation with fixed-scale money and rate variables. Integer NUMBER(10) and NUMBER(10,0) counters and a plain NUMBER parameter must not add noise.",
+  "expected_registry_categories": ["number_precision"],
+  "should_require_decision": false
+}

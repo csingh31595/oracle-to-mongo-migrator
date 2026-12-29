@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.env
+.idea/
+eval/results/live_output/
+*.java
+!eval/labeled_jobs/*.java
+!examples/**/*.java
+migrated/
+target/
+eval/results/live_output.txt
+*.tar.gz

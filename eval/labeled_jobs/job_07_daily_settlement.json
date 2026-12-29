@@ -1,0 +1,22 @@
+{
+  "job_name": "settle_daily_orders",
+  "description": "A large realistic batch job: cursor with ROWID and row locking, per-row savepoints, an autonomous error log, MERGE, a call to an opaque fee package and money rounding. The only full-job coverage of rowid_usage and null_empty_string.",
+  "expected_registry_categories": [
+    "rowid_usage",
+    "autonomous_transaction",
+    "sequence_identity",
+    "bulk_operation",
+    "merge_upsert",
+    "date_truncation",
+    "null_empty_string",
+    "number_precision",
+    "multi_table_transaction",
+    "savepoint",
+    "row_locking",
+    "external_call"
+  ],
+  "should_require_decision": true,
+  "expected_model_categories_bonus": [
+    "other"
+  ]
+}

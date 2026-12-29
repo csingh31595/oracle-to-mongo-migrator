@@ -1,0 +1,97 @@
+-------------------------------------------------------------------------------
+Test set: ReleaseExpiredHoldsTest
+-------------------------------------------------------------------------------
+Tests run: 22, Failures: 4, Errors: 3, Skipped: 0, Time elapsed: 94.43 s <<< FAILURE! -- in ReleaseExpiredHoldsTest
+ReleaseExpiredHoldsTest.r9_r10_r11_refundOverflowRollsEverythingBack -- Time elapsed: 0.159 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <HELD> but was: <EXPIRED>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at ReleaseExpiredHoldsTest.assertNothingChanged(ReleaseExpiredHoldsTest.java:394)
+	at ReleaseExpiredHoldsTest.r9_r10_r11_refundOverflowRollsEverythingBack(ReleaseExpiredHoldsTest.java:227)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ReleaseExpiredHoldsTest.r12_lockedHoldIsLeftOutAndNotCounted -- Time elapsed: 85.30 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <HELD> but was: <EXPIRED>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at ReleaseExpiredHoldsTest.r12_lockedHoldIsLeftOutAndNotCounted(ReleaseExpiredHoldsTest.java:266)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ReleaseExpiredHoldsTest.r12_lockedStockIsReadAfterTheOtherSessionCommits -- Time elapsed: 0.353 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <EXPIRED> but was: <HELD>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at ReleaseExpiredHoldsTest.r12_lockedStockIsReadAfterTheOtherSessionCommits(ReleaseExpiredHoldsTest.java:288)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ReleaseExpiredHoldsTest.r8_r9_stockOverflowRollsEverythingBack -- Time elapsed: 0.184 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <HELD> but was: <EXPIRED>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at ReleaseExpiredHoldsTest.assertNothingChanged(ReleaseExpiredHoldsTest.java:394)
+	at ReleaseExpiredHoldsTest.r8_r9_stockOverflowRollsEverythingBack(ReleaseExpiredHoldsTest.java:239)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ReleaseExpiredHoldsTest.r12_briefStockLockIsWaitedFor -- Time elapsed: 0.357 s <<< ERROR!
+java.lang.IllegalStateException: stock changed within the transaction: A
+	at ReleaseExpiredHolds.release(ReleaseExpiredHolds.java:154)
+	at ReleaseExpiredHolds.lambda$run$0(ReleaseExpiredHolds.java:79)
+	at org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140)
+	at org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67)
+	at ReleaseExpiredHolds.run(ReleaseExpiredHolds.java:79)
+	at ReleaseExpiredHolds.run(ReleaseExpiredHolds.java:65)
+	at ReleaseExpiredHoldsTest.run(ReleaseExpiredHoldsTest.java:358)
+	at ReleaseExpiredHoldsTest.stockLockedFor(ReleaseExpiredHoldsTest.java:309)
+	at ReleaseExpiredHoldsTest.r12_briefStockLockIsWaitedFor(ReleaseExpiredHoldsTest.java:273)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ReleaseExpiredHoldsTest.r7_monthEndAndTimeOfDay -- Time elapsed: 0.283 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "org.bson.Document.getDate(Object)" because the return value of "ReleaseExpiredHoldsTest.one(String)" is null
+	at ReleaseExpiredHoldsTest.r7_monthEndAndTimeOfDay(ReleaseExpiredHoldsTest.java:188)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ReleaseExpiredHoldsTest.r12_longStockLockIsWaitedFor -- Time elapsed: 5.211 s <<< ERROR!
+java.lang.IllegalStateException: stock changed within the transaction: A
+	at ReleaseExpiredHolds.release(ReleaseExpiredHolds.java:154)
+	at ReleaseExpiredHolds.lambda$run$0(ReleaseExpiredHolds.java:79)
+	at org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140)
+	at org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67)
+	at ReleaseExpiredHolds.run(ReleaseExpiredHolds.java:79)
+	at ReleaseExpiredHolds.run(ReleaseExpiredHolds.java:65)
+	at ReleaseExpiredHoldsTest.run(ReleaseExpiredHoldsTest.java:358)
+	at ReleaseExpiredHoldsTest.stockLockedFor(ReleaseExpiredHoldsTest.java:309)
+	at ReleaseExpiredHoldsTest.r12_longStockLockIsWaitedFor(ReleaseExpiredHoldsTest.java:280)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+

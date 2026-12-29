@@ -1,0 +1,6 @@
+{
+  "job_name": "orders_audit_trg",
+  "description": "A trigger (not a batch job) that writes an audit row in an autonomous transaction, so the write survives if the caller's update rolls back.",
+  "expected_registry_categories": ["trigger_body", "autonomous_transaction"],
+  "should_require_decision": true
+}
