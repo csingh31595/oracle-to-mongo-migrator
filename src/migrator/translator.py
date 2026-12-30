@@ -46,10 +46,22 @@ the error carries the TransientTransactionError label. On a retry, reuse the \
 first attempt's result of the driving query, as an open cursor would, and \
 guard updates with the values read. Where the source uses SKIP LOCKED, leave \
 the conflicting row out instead of retrying it.
-5. Never use PROPAGATION_NEVER or PROPAGATION_SUPPORTS: neither starts a \
+5. Where the source writes to more than one table, run those writes in a \
+MongoDB transaction by default, ending where the source commits or rolls \
+back. Where part of the work must be outside it (an autonomous transaction, \
+separate commits, a batch too large for one transaction), say why in the \
+TODO at that point.
+6. For an autonomous transaction, write outside the main transaction at the \
+point where the source calls it, not after the commit. Give the write a key \
+that stays the same on a retry, so it is not written twice.
+7. MongoDB has no savepoints. Where the source rolls back to one, run every \
+check that can reject the item before that item's first write, taking into \
+account what the source had already written. If a failure can only be found \
+after writing, do not guess: raise it as a decision in a TODO.
+8. Never use PROPAGATION_NEVER or PROPAGATION_SUPPORTS: neither starts a \
 transaction. To reject a caller's transaction, test for an active one and \
 then start your own.
-6. Call `report_migration` exactly once with the full translated code and \
+9. Call `report_migration` exactly once with the full translated code and \
 your own findings (which may be an empty list).
 """
 

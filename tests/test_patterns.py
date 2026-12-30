@@ -175,3 +175,43 @@ def test_behavior_gap_detected(source, category):
 )
 def test_lookalikes_not_flagged(source):
     assert scan(source) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "UPDATE orders o SET o.a = 1; UPDATE stock s SET s.b = 2;",
+        "UPDATE app.orders SET a = 1; UPDATE app.stock SET b = 2;",
+        'UPDATE "APP"."ORDERS" o SET a = 1; INSERT INTO "APP"."STOCK" VALUES (1);',
+        "INSERT INTO app.orders VALUES (1); INSERT INTO app.stock VALUES (2);",
+        "DELETE holds WHERE id = 1; UPDATE stock SET b = 2;",
+        "DELETE app.holds h WHERE h.id = 1; DELETE stock;",
+        "INSERT INTO hr.orders VALUES (1); INSERT INTO archive.orders VALUES (1);",
+    ],
+)
+def test_multi_table_write_detected_in_common_spellings(source):
+    assert len(detect_multi_table_write(source)) == 1
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "UPDATE app.orders o SET a = 1; DELETE FROM orders; DELETE orders WHERE a = 1;",
+        "AFTER DELETE ON orders BEGIN UPDATE stock SET b = 2; END;",
+        "BEFORE INSERT OR DELETE OR UPDATE ON orders BEGIN INSERT INTO log_t VALUES (1); END;",
+        "REFERENCES parent ON DELETE CASCADE; UPDATE stock SET b = 2;",
+        "v_ids.DELETE; SELECT a FROM t FOR UPDATE OF a; UPDATE stock SET b = 2;",
+    ],
+)
+def test_single_table_write_not_reported_as_multi_table(source):
+    assert detect_multi_table_write(source) == []
+
+
+def test_many_long_table_names_fit_the_flag():
+    source = "".join(f"INSERT INTO customer_order_history_{i} VALUES (1);" for i in range(12))
+    assert len(detect_multi_table_write(source)) == 1
+
+
+@pytest.mark.parametrize("gap", ["  ", "\n    "])
+def test_schema_qualified_table_is_not_an_external_call(gap):
+    assert scan(f"INSERT INTO{gap}app.orders (id) VALUES (1);") == []

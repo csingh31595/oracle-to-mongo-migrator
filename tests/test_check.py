@@ -107,3 +107,48 @@ def test_command_fails_on_non_transactional_setting(tmp_path):
     (tmp_path / "Job.java").write_text("x = PROPAGATION_NEVER;")
     args = ["check", "--sql", str(tmp_path / "job.sql"), "--java", str(tmp_path / "Job.java"), "--no-compile"]
     assert CliRunner().invoke(main, args).exit_code == 1
+
+
+TWO_TABLES = "UPDATE orders SET a = 1; UPDATE stock SET b = 2;"
+
+
+@pytest.mark.parametrize(
+    "java",
+    [
+        "transaction.execute(status -> run());",
+        "new TransactionTemplate(manager).executeWithoutResult(status -> run());",
+        "txTemplate.execute(status -> run());",
+        "@Transactional\npublic void run() {}",
+        "session.withTransaction(() -> run());",
+        "session.startTransaction(); run(); session.commitTransaction();",
+    ],
+)
+def test_transaction_use_counts(java):
+    assert not check.missing_transaction(TWO_TABLES, java)
+
+
+@pytest.mark.parametrize(
+    "java",
+    [
+        "mongo.updateFirst(a, b, \"orders\"); mongo.updateFirst(c, d, \"stock\");",
+        "import org.springframework.transaction.annotation.Transactional;",
+        "private final TransactionTemplate transaction;",
+        "// @Transactional",
+        "log.info(\"@Transactional\");",
+    ],
+)
+def test_multi_table_job_without_transaction_is_reported(java):
+    assert check.missing_transaction(TWO_TABLES, java)
+
+
+def test_single_table_job_needs_no_transaction():
+    assert not check.missing_transaction("UPDATE orders SET a = 1;", "class Job {}")
+
+
+def test_command_fails_without_transaction(tmp_path):
+    (tmp_path / "job.sql").write_text(TWO_TABLES)
+    (tmp_path / "Job.java").write_text("// TODO(migration): [multi_table_transaction] decide")
+    args = ["check", "--sql", str(tmp_path / "job.sql"), "--java", str(tmp_path / "Job.java"), "--no-compile"]
+    result = CliRunner().invoke(main, args)
+    assert result.exit_code == 1
+    assert "runs no transaction" in result.output

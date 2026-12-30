@@ -1,0 +1,42 @@
+-------------------------------------------------------------------------------
+Test set: ProcessStockTransfersTest
+-------------------------------------------------------------------------------
+Tests run: 22, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 37.15 s <<< FAILURE! -- in ProcessStockTransfersTest
+ProcessStockTransfersTest.r12_rejectionRowVisibleWhileRunWaits -- Time elapsed: 2.739 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <[1, 0]> but was: <[0, 0]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at ProcessStockTransfersTest.r12_rejectionRowVisibleWhileRunWaits(ProcessStockTransfersTest.java:301)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ProcessStockTransfersTest.r10_negativeQtyBreakingStockCheck -- Time elapsed: 0.212 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at ProcessStockTransfersTest.assertRolledBack(ProcessStockTransfersTest.java:336)
+	at ProcessStockTransfersTest.r10_negativeQtyBreakingStockCheck(ProcessStockTransfersTest.java:193)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+ProcessStockTransfersTest.r11_logFailureRollsBackTheBatch -- Time elapsed: 0.189 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <[stock{"_id": {"$oid": "6b34b35453b7780be002980b"}, "warehouse_id": 1, "sku": "A", "on_hand": 10}, stock{"_id": {"$oid": "6b34b35453b7780be002980c"}, "warehouse_id": 3, "sku": "A", "on_hand": 0}, transfer_requests{"_id": {"$oid": "6b34b35453b7780be002980d"}, "request_id": 1, "from_warehouse": 1, "to_warehouse": 2, "sku": "A", "qty": 4, "unit_cost": {"$numberDecimal": "1.00"}, "requested_on": {"$date": "2026-03-01T00:01:00Z"}, "status": "PENDING"}, transfer_requests{"_id": {"$oid": "6b34b35453b7780be002980e"}, "request_id": 2, "from_warehouse": 1, "to_warehouse": 2, "sku": "A", "qty": 500, "unit_cost": {"$numberDecimal": "1.00"}, "requested_on": {"$date": "2026-03-01T00:02:00Z"}, "status": "PENDING"}, transfer_requests{"_id": {"$oid": "6b34b35453b7780be002980f"}, "request_id": 3, "from_warehouse": 1, "to_warehouse": 3, "sku": "A", "qty": 3, "unit_cost": {"$numberDecimal": "1.00"}, "requested_on": {"$date": "2026-03-01T00:03:00Z"}, "status": "PENDING"}, reservations{"_id": {"$oid": "6b34b35453b7780be0029810"}, "reservation_id": 1, "request_id": 1}]> but was: <[stock{"_id": {"$oid": "6b34b35453b7780be002980b"}, "warehouse_id": 1, "sku": "A", "on_hand": 3, "lock_token": {"$oid": "6b34b35453b7780be0029812"}, "updated_on": {"$date": "2026-03-15T10:30:00Z"}}, stock{"_id": {"$oid": "6b34b35453b7780be002980c"}, "warehouse_id": 3, "sku": "A", "on_hand": 3, "lock_token": {"$oid": "6b34b35453b7780be0029812"}, "updated_on": {"$date": "2026-03-15T10:30:00Z"}}, stock{"_id": {"$oid": "6b34b354871b1abd1498f6d1"}, "sku": "A", "warehouse_id": 2, "on_hand": 4, "updated_on": {"$date": "2026-03-15T10:30:00Z"}, "lock_token": {"$oid": "6b34b35453b7780be0029812"}}, transfer_requests{"_id": {"$oid": "6b34b35453b7780be002980d"}, "request_id": 1, "from_warehouse": 1, "to_warehouse": 2, "sku": "A", "qty": 4, "unit_cost": {"$numberDecimal": "1.00"}, "requested_on": {"$date": "2026-03-01T00:01:00Z"}, "status": "DONE", "lock_token": {"$oid": "6b34b35453b7780be0029812"}, "processed_on": {"$date": "2026-03-15T10:30:00Z"}}, transfer_requests{"_id": {"$oid": "6b34b35453b7780be002980e"}, "request_id": 2, "from_warehouse": 1, "to_warehouse": 2, "sku": "A", "qty": 500, "unit_cost": {"$numberDecimal": "1.00"}, "requested_on": {"$date": "2026-03-01T00:02:00Z"}, "status": "REJECTED", "lock_token": {"$oid": "6b34b35453b7780be0029812"}, "processed_on": {"$date": "2026-03-15T10:30:00Z"}}, transfer_requests{"_id": {"$oid": "6b34b35453b7780be002980f"}, "request_id": 3, "from_warehouse": 1, "to_warehouse": 3, "sku": "A", "qty": 3, "unit_cost": {"$numberDecimal": "1.00"}, "requested_on": {"$date": "2026-03-01T00:03:00Z"}, "status": "DONE", "lock_token": {"$oid": "6b34b35453b7780be0029812"}, "processed_on": {"$date": "2026-03-15T10:30:00Z"}}, stock_ledger{"_id": {"$oid": "6b34b35453b7780be0029813"}, "ledger_id": 1, "request_id": 1, "warehouse_id": 1, "sku": "A", "qty_change": -4, "value_change": {"$numberDecimal": "-4.00"}, "created_on": {"$date": "2026-03-15T10:30:00Z"}}, stock_ledger{"_id": {"$oid": "6b34b35453b7780be0029814"}, "ledger_id": 2, "request_id": 1, "warehouse_id": 2, "sku": "A", "qty_change": 4, "value_change": {"$numberDecimal": "4.00"}, "created_on": {"$date": "2026-03-15T10:30:00Z"}}, stock_ledger{"_id": {"$oid": "6b34b35453b7780be0029815"}, "ledger_id": 3, "request_id": 3, "warehouse_id": 1, "sku": "A", "qty_change": -3, "value_change": {"$numberDecimal": "-3.00"}, "created_on": {"$date": "2026-03-15T10:30:00Z"}}, stock_ledger{"_id": {"$oid": "6b34b35453b7780be0029816"}, "ledger_id": 4, "request_id": 3, "warehouse_id": 3, "sku": "A", "qty_change": 3, "value_change": {"$numberDecimal": "3.00"}, "created_on": {"$date": "2026-03-15T10:30:00Z"}}, transfer_runs{"_id": {"$oid": "6b34b35453b7780be0029817"}, "run_id": 1, "run_date": {"$date": "2026-03-15T10:30:00Z"}, "moved": 2, "rejected": 1, "total_value": {"$numberDecimal": "7.00"}}]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at ProcessStockTransfersTest.r11_logFailureRollsBackTheBatch(ProcessStockTransfersTest.java:279)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+

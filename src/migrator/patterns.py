@@ -27,6 +27,8 @@ class PatternRule:
     severity: Severity
     pattern: re.Pattern
     explanation: str
+    # A match directly after this text is not a finding.
+    not_after: re.Pattern | None = None
 
 
 def _snippet(text: str, match: re.Match, context: int = 40) -> str:
@@ -154,11 +156,13 @@ RULES: tuple[PatternRule, ...] = (
         category=Category.EXTERNAL_CALL,
         severity=Severity.REQUIRES_DECISION,
         pattern=re.compile(
-            # qualified.name( that is not a table name, collection method or outer join (+).
-            r"(?<!INTO\s)(?<!UPDATE\s)(?<!TABLE\s)(?<!REFERENCES\s)\b(?!DBMS_OUTPUT\.)\w+\."
+            # qualified.name( that is not a collection method or outer join (+).
+            r"\b(?!DBMS_OUTPUT\.)\w+\."
             r"(?!(?:COUNT|DELETE|EXISTS|EXTEND|FIRST|LAST|LIMIT|NEXT|PRIOR|TRIM)\b)\w+\s*\((?!\+\))",
             re.IGNORECASE,
         ),
+        # schema.table( is a table name, however much space precedes it.
+        not_after=re.compile(r"\b(?:INTO|UPDATE|TABLE|REFERENCES)\s+$", re.IGNORECASE),
         explanation="Calls code in another package or schema. Its logic, writes and errors are not in this source, so they cannot be translated from it. It must be ported or replaced.",
     ),
     PatternRule(
@@ -202,6 +206,8 @@ def scan(source: str) -> list[AmbiguityFlag]:
     flags: list[AmbiguityFlag] = []
     for rule in RULES:
         for match in rule.pattern.finditer(source):
+            if rule.not_after and rule.not_after.search(source, 0, match.start()):
+                continue
             flags.append(
                 AmbiguityFlag(
                     category=rule.category,
@@ -214,6 +220,17 @@ def scan(source: str) -> list[AmbiguityFlag]:
     return flags
 
 
+# An UPDATE must have its SET, which rules out "AFTER UPDATE OF status ON orders",
+# "FOR UPDATE OF" and MERGE's "UPDATE SET". DELETE without FROM must be followed by
+# WHERE or ";", which rules out "AFTER DELETE ON orders" and "ON DELETE CASCADE".
+_TABLE = r'(?:"?(?P<schema>\w+)"?\.)?"?(?P<table>\w+)"?'
+DML_WRITE = re.compile(
+    r"\b(?:INSERT\s+INTO|MERGE\s+INTO|DELETE\s+FROM|UPDATE(?=(?:\s+[\w\".]+){1,2}?\s+SET\b)"
+    r"|DELETE(?=\s+(?!CASCADE\b)[\w\".]+(?:\s+\w+)?\s*(?:;|\bWHERE\b)))\s+" + _TABLE,
+    re.IGNORECASE,
+)
+
+
 def detect_multi_table_write(source: str) -> list[AmbiguityFlag]:
     """
     Separate from the regex registry above because it isn't a single
@@ -223,28 +240,22 @@ def detect_multi_table_write(source: str) -> list[AmbiguityFlag]:
     standalone function rather than forcing it into the PatternRule
     shape. See docs/adr/0002 for why this one gets special-cased.
     """
-    # UPDATE is deliberately anchored to require a real "UPDATE <table> SET"
-    # shape, not just the bare keyword "UPDATE\s+(\w+)" — that naive pattern
-    # false-matches two non-DML occurrences of the word UPDATE:
-    #   - a trigger's timing clause "AFTER UPDATE OF status ON orders",
-    #     which would capture "OF" as a bogus table name, and
-    #   - MERGE's "WHEN MATCHED THEN UPDATE SET col = val" clause (no table
-    #     name — implicit on the merge target), which would capture "SET"
-    #     as a bogus table name.
-    # Both were caught by run_eval.py reporting registry accuracy below
-    # 100% on real labeled jobs (job_02, job_05) — see eval/results/EVAL_RESULTS.md.
-    dml_tables = re.findall(
-        r"\bINSERT\s+INTO\s+(\w+)|\bUPDATE\s+(\w+)\s+SET\b|\bDELETE\s+FROM\s+(\w+)|\bMERGE\s+INTO\s+(\w+)",
-        source,
-        re.IGNORECASE,
+    # Schemas seen for each table name. "orders" and "app.orders" are taken to be
+    # one table; "hr.orders" and "archive.orders" are two.
+    written: dict[str, set[str]] = {}
+    for match in DML_WRITE.finditer(source):
+        schema, table = (part.upper() if part else None for part in match.group("schema", "table"))
+        written.setdefault(table, set()).update({schema} if schema else ())
+    distinct_tables = sorted(
+        f"{schema}.{table}" if len(schemas) > 1 else table
+        for table, schemas in written.items()
+        for schema in (schemas if len(schemas) > 1 else [None])
     )
-    # findall with multiple groups returns one tuple per match with empty
-    # strings for the groups that didn't participate; flatten to the one
-    # non-empty capture per match.
-    dml_tables = [next(g for g in groups if g) for groups in dml_tables]
-    distinct_tables = {t.upper() for t in dml_tables}
     if len(distinct_tables) <= 1:
         return []
+
+    listed = ", ".join(distinct_tables)
+    named = listed if len(listed) <= 60 else listed[:57] + "..."
 
     return [
         AmbiguityFlag(
@@ -253,13 +264,13 @@ def detect_multi_table_write(source: str) -> list[AmbiguityFlag]:
             source=Source.PATTERN_REGISTRY,
             explanation=(
                 f"Writes to {len(distinct_tables)} distinct tables "
-                f"({', '.join(sorted(distinct_tables))}) within one procedure, "
+                f"({named}) within one procedure, "
                 "relying on Oracle's implicit single-transaction scope for "
                 "all-or-nothing behavior. MongoDB requires an explicit "
                 "multi-document transaction (a session) to preserve this — "
                 "without one, a failure partway through leaves partial writes "
                 "that Oracle's transaction would have rolled back."
             ),
-            source_snippet=", ".join(sorted(distinct_tables)),
+            source_snippet=listed[:200],
         )
     ]

@@ -28,7 +28,7 @@ In order:
 |---|---|
 | `patterns.py` | The risk rules, plus the check for writes to several tables |
 | `translator.py` | Runs the scan, calls Claude, rejects incomplete replies |
-| `check.py` | Fails a translation on file name, transaction setting, missing `TODO` or compile error |
+| `check.py` | Fails a translation on file name, transaction use or setting, missing `TODO` or compile error |
 | `guard.py` | Lists tests removed or changed since they were recorded |
 | `cli.py` | `scan`, `check`, `guard` and `migrate` |
 | `.claude/skills/plsql-migrate/` | The same flow inside Claude Code, without an API key |
@@ -53,8 +53,8 @@ the cost of weaker guarantees.
 
 A translation that compiles can still be wrong, so checking is layered:
 
-1. `check` rejects what can be seen without running: file name, transaction
-   setting, missing `TODO` and compile errors.
+1. `check` rejects what can be seen without running: file name, no transaction
+   for a multi-table job or an unsafe setting, missing `TODO` and compile errors.
 2. `/plsql-verify` writes tests from the SQL, including a fixed list of cases,
    and runs them on MongoDB.
 3. It runs the original PL/SQL on Oracle and the Java on MongoDB with the same
@@ -73,7 +73,12 @@ The first and last are code. The two in between are written by the model.
 - **The model may still be wrong.** A `TODO` marks what it knows is open. It says
   nothing about mistakes it did not notice. One translation
   [ran with no transaction](../examples/holds-run/README.md) yet compiled and
-  passed `check`. Only behavior tests caught it.
+  passed `check`. Only behavior tests caught it. Another
+  [wrote its error log after the commit](../examples/transfers-run/README.md).
+- **One transaction by default.** It matches Oracle for a job that commits once,
+  but MongoDB limits how long it can run (60 seconds by default). Committing in
+  batches avoids the limit and gives up all-or-nothing, so it is left to a
+  person.
 
 ## At larger scale
 

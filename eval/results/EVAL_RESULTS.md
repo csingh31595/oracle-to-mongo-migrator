@@ -113,6 +113,22 @@ decided by reading each job before running: `job_06` now expects
 `row_locking` and `external_call`. Because `job_06` is no longer off-registry,
 `job_09_swallowed_errors` was added as an off-registry probe.
 
+## Run: 2026-12-30 — table aliases and schema names — PASS
+
+```
+$ python eval/run_eval.py --mode scripted
+=== Eval run (scripted mode, 10 cases) ===
+Registry accuracy        : 100%  (must be 100% — see docstring)
+Decision-flag accuracy   : 100%
+Model flag duplicate rate: 0%
+Bonus (off-registry) hit : 0/2
+```
+
+The multi-table check missed writes spelled with a table alias, a schema name or
+`DELETE` without `FROM`, and raised an error when the table list was long.
+`external_call` matched `schema.table (` after a line break. No earlier labeled
+job used these spellings; `job_10` does.
+
 ## Next steps
 
 - [ ] Run `python eval/run_eval.py --mode live` with `ANTHROPIC_API_KEY`

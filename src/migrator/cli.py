@@ -86,7 +86,13 @@ def check_cmd(sql_path: Path, java_path: Path, compile_java: bool) -> None:
 
     java = java_path.read_text(encoding="utf-8")
     unsafe = check.non_transactional_settings(java)
-    detail = "FAIL, PROPAGATION_" + " and ".join(unsafe) + " starts no transaction" if unsafe else "pass"
+    untransacted = check.missing_transaction(sql, java)
+    if unsafe:
+        detail = "FAIL, PROPAGATION_" + " and ".join(unsafe) + " starts no transaction"
+    elif untransacted:
+        detail = "FAIL, writes to several tables but the Java runs no transaction"
+    else:
+        detail = "pass"
     click.echo(f"Transaction  : {detail}")
 
     missing = check.missing_todos(sql, java)
@@ -100,13 +106,13 @@ def check_cmd(sql_path: Path, java_path: Path, compile_java: bool) -> None:
             errors = check.compile_errors(java_path)
         except check.CheckUnavailable as e:
             click.echo(f"Compile      : could not run: {e}")
-            sys.exit(1 if missing or misnamed or unsafe else 2)
+            sys.exit(1 if missing or misnamed or unsafe or untransacted else 2)
         click.echo(f"Compile      : {'FAIL' if errors else 'pass'}")
         for error in errors:
             click.echo(f"  {error}")
 
     click.echo("This does not check behavior.")
-    if misnamed or missing or unsafe or errors:
+    if misnamed or missing or unsafe or untransacted or errors:
         sys.exit(1)
 
 

@@ -39,7 +39,9 @@ entries that dilute the signal of the ones that are genuinely structural.
   when translating statement-by-statement; MongoDB requires an *explicit*
   multi-document session to preserve all-or-nothing behavior. Missing
   this doesn't fail loudly — it fails as a partial write during the first
-  production incident that hits the failure path.
+  production incident that hits the failure path. Updated 2026-12-30: table
+  aliases, schema names and `DELETE` without `FROM` had been missed, and `check`
+  now also requires the Java to run a transaction.
 - **`bulk_operation`** (`BULK COLLECT`/`FORALL`) — a naive per-row loop
   translation is both slower and loses the batch's all-or-nothing error
   framing; needs an explicit decision about ordered vs. unordered bulk

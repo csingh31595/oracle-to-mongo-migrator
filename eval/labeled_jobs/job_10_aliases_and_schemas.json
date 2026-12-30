@@ -1,0 +1,6 @@
+{
+  "job_name": "ship_order",
+  "description": "Writes to four tables using schema names, aliases and DELETE without FROM.",
+  "expected_registry_categories": ["multi_table_transaction"],
+  "should_require_decision": true
+}

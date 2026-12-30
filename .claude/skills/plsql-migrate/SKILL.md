@@ -38,6 +38,17 @@ Read `src/migrator/translator.py` if it is present and follow the rules in its
 - Never silently choose where the choice changes behavior. Put
   `// TODO(migration): [category]` at the affected line.
 - Every `requires_decision` risk from the scan needs such a TODO.
+- Where the source writes to more than one table, run those writes in a MongoDB
+  transaction by default, ending where the source commits or rolls back. Where
+  part of the work must be outside it (an autonomous transaction, separate
+  commits, a batch too large for one transaction), say why in the TODO there.
+- For an autonomous transaction, write outside the main transaction at the point
+  where the source calls it, not after the commit. Give the write a key that
+  stays the same on a retry, so it is not written twice.
+- MongoDB has no savepoints. Where the source rolls back to one, run every check
+  that can reject the item before that item's first write, taking into account
+  what the source had already written. If a failure can only be found after
+  writing, do not guess: raise it as a decision in a TODO.
 - Never use `PROPAGATION_NEVER` or `PROPAGATION_SUPPORTS`: neither starts a
   transaction. To reject a caller's transaction, test for an active one and
   then start your own.
@@ -61,8 +72,10 @@ without asking.
 .venv/bin/oracle-to-mongo check --sql <file> --java migrated/<JobName>.java
 ```
 
-Exit status 1 means the file name or transaction setting is wrong, a TODO is
-missing or the Java does not compile: fix it and run the check again. Do not add a TODO just to satisfy the check; put it at the
+Exit status 1 means the file name or transaction setting is wrong, a
+multi-table job runs no transaction, a TODO is
+missing or the Java does not compile: fix it and run the check again. Do not add unused transaction code to satisfy the check: if no
+transaction is right, leave the failure and explain it. Do not add a TODO just to satisfy the check; put it at the
 affected line and say what has to be decided. Exit status 2 means a check could
 not run: say so. Then report, in this order:
 

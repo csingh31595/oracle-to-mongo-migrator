@@ -13,7 +13,8 @@ import tempfile
 from pathlib import Path
 
 from . import patterns
-from .schema import Severity
+from .guard import LITERAL_OR_COMMENT
+from .schema import Category, Severity
 
 TODO = re.compile(r"(?://|^\s*\*).*?TODO\(migration\):\s*\[(\w+)\]", re.MULTILINE)
 
@@ -65,6 +66,26 @@ COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.DOTALL)
 def non_transactional_settings(java: str) -> list[str]:
     """Propagation settings in the code that leave work outside any transaction."""
     return sorted(set(NO_TRANSACTION.findall(COMMENT.sub("", java))))
+
+
+# Code that runs a transaction. An import or an unused field does not count.
+TRANSACTION_USE = re.compile(
+    r"@Transactional\b|\.(?:withTransaction|startTransaction|commitTransaction)\s*\("
+    r"|\.executeWithoutResult\s*\(|\b\w*(?:[Tt]ransaction|[Tt]x)\w*\s*\.\s*execute\s*\("
+    r"|\.commit\s*\("
+)
+
+
+def missing_transaction(sql: str, java: str) -> bool:
+    """True if the source writes to several tables and the Java runs no transaction.
+
+    Finding one does not show that it covers the right writes.
+    """
+    flags = patterns.detect_multi_table_write(sql)
+    if not any(f.category == Category.MULTI_TABLE_TRANSACTION for f in flags):
+        return False
+    code = LITERAL_OR_COMMENT.sub(lambda m: '""' if m.group(1) else " ", java)
+    return not TRANSACTION_USE.search(code)
 
 
 class CheckUnavailable(RuntimeError):
